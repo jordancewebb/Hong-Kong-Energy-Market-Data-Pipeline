@@ -1,0 +1,32 @@
+name: Run Script Monthly
+
+on:
+  schedule:
+    - cron: '0 0 1 * *'
+
+  workflow_dispatch:
+jobs:
+      run-python:
+        runs-on: ubuntu.latest
+
+        steps:
+        #1. Checkout repo
+        - name: Checkout repository
+          uses: actions/checkout@v4
+
+        #2 Set up Python
+        - name: Set up Python
+          uses: actions/setup-python@v5
+          with:
+            python-version: '3.15'
+            cache: 'pip'
+
+        #3 install dependencies from requirements file
+        - name: Install dependencies
+          run: |
+            python -m pip install --upgrade pip
+            if [-f requirements/requirements.txt ] then pip install -r requirements/requirements.txt; fi
+
+        #4 run script
+        - name: Execute script
+          run: python update_model.py
