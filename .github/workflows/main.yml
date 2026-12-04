@@ -2,42 +2,42 @@ name: Run Script Monthly
 
 on:
   schedule:
-    - cron: '0 0 1 * *'
-
+    - cron: "0 0 1 * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
-      run-python:
-        runs-on: ubuntu.latest
+  run-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
-        steps:
-        #1. Checkout repo
-        - name: Checkout repository
-          uses: actions/checkout@v7
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-        #2 Set up Python
-        - name: Set up Python
-          uses: actions/setup-python@v5
-          with:
-            python-version: '3.15'
-            cache: 'pip'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements/requirements.txt
 
-        #3 install dependencies from requirements file
-        - name: Install dependencies
-          run: |
-            python -m pip install --upgrade pip
-            if [-f requirements/requirements.txt ] then pip install -r requirements/requirements.txt; fi
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements/requirements.txt
 
-        #4 Configure AWS Credentials
-        
-        - name: Configure AWS Credentials
-          uses: aws-actions/configure-aws-credentials@v6
-          with:
-            aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-            aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-            aws-region: us-east-1 # Change to your AWS region
-        
-        #5 run script
-        - name: Execute script
-          run: |
-            aws sts get-caller-identity
-            python update_model.py
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Execute script
+        run: python update_model.py
