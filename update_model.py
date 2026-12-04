@@ -63,6 +63,7 @@ for id, name in chart_list.items():
         dataframe = fetch_chart_dataframe(id, name)
     except RuntimeError as err:
         print(err)
+        continue
     #print(dataframe.head())
     dataframes.append(dataframe)
     #site gets angry if you scrape too fast
