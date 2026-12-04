@@ -12,7 +12,7 @@ jobs:
         steps:
         #1. Checkout repo
         - name: Checkout repository
-          uses: actions/checkout@v4
+          uses: actions/checkout@v7
 
         #2 Set up Python
         - name: Set up Python
@@ -27,6 +27,17 @@ jobs:
             python -m pip install --upgrade pip
             if [-f requirements/requirements.txt ] then pip install -r requirements/requirements.txt; fi
 
-        #4 run script
+        #4 Configure AWS Credentials
+        
+        - name: Configure AWS Credentials
+          uses: aws-actions/configure-aws-credentials@v6
+          with:
+            aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+            aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+            aws-region: us-east-1 # Change to your AWS region
+        
+        #5 run script
         - name: Execute script
-          run: python update_model.py
+          run: |
+            aws sts get-caller-identity
+            python update_model.py
