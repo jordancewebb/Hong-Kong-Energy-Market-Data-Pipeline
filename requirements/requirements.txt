@@ -1,0 +1,11 @@
+beautifulsoup4
+boto3
+catboost
+html5lib
+ipykernel
+lxml
+pandas
+pyarrow
+python-dotenv
+requests
+scikit-learn
