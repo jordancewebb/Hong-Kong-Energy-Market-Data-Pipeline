@@ -65,9 +65,9 @@ for id, name in chart_list.items():
         print(err)
     #print(dataframe.head())
     dataframes.append(dataframe)
+    #site gets angry if you scrape too fast
+    time.sleep(10)
 
-#site gets angry if you scrape too fast
-time.sleep(10)
 #Step 2. Merge
 # Merge using the first column of each dataframe (e.g., 'Month' vs 'Quarter')
 wide_dataframe = reduce(
