@@ -39,12 +39,22 @@ chart_list = {
 dataframes = []
 def fetch_chart_dataframe(id, name):
     url = base_url + str(id)
-    # Wrapping the HTML in StringIO to address the deprecation warning
-    html_content = io.StringIO(requests.get(url).text)
+    response = requests.get(
+        url,
+        timeout=30,
+        headers={"User-Agent": "Mozilla/5.0"},
+    )
+    response.raise_for_status()
+    
     try:
-        df = pd.read_html(html_content)[0]
+        df = pd.read_html(io.StringIO(response.text))[0]
     except ValueError as err:
-        raise RuntimeError("Table Not Found") from err
+        raise RuntimeError(
+            f"Chart {id} ({name}) returned no table; "
+            f"status={response.status_code}, "
+            f"content-type={response.headers.get('Content-Type')!r}, "
+            f"body={response.text[:300]!r}"
+        ) from err
 
     # Convert the date values from strings to datetime now for ease of use later.
     date_col = df.columns[0]
